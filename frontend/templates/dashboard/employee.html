@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+{% block title %}Employee Dashboard — Dhaka Smart Traffic{% endblock %}
+
+{% block content %}
+<div id="employee-dashboard" class="space-y-6">
+
+  <!-- ===== TOP STATS ROW ===== -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Work Mode Card -->
+    <div class="glass-card rounded-2xl p-5 stat-card col-span-2 lg:col-span-1">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Today's Mode</span>
+        <div id="work-mode-icon" class="w-9 h-9 rounded-xl flex items-center justify-center bg-blue-100 dark:bg-blue-900/40">
+          <i class="fas fa-building text-blue-600 dark:text-blue-400"></i>
+        </div>
+      </div>
+      <p class="text-2xl font-bold text-slate-800 dark:text-white" id="work-mode-badge">—</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="work-mode-dept">Loading...</p>
+    </div>
+
+    <!-- Departure Time -->
+    <div class="glass-card rounded-2xl p-5 stat-card">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Departure</span>
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center bg-purple-100 dark:bg-purple-900/40">
+          <i class="fas fa-clock text-purple-600 dark:text-purple-400"></i>
+        </div>
+      </div>
+      <p class="text-2xl font-bold text-slate-800 dark:text-white" id="departure-time">—</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Suggested time</p>
+    </div>
+
+    <!-- Commute Score -->
+    <div class="glass-card rounded-2xl p-5 stat-card">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Traffic Level</span>
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center bg-amber-100 dark:bg-amber-900/40">
+          <i class="fas fa-traffic-light text-amber-600 dark:text-amber-400"></i>
+        </div>
+      </div>
+      <p class="text-2xl font-bold text-slate-800 dark:text-white" id="traffic-level">—</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="traffic-label">Your area</p>
+    </div>
+
+    <!-- Carpool -->
+    <div class="glass-card rounded-2xl p-5 stat-card">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Carpool</span>
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center bg-green-100 dark:bg-green-900/40">
+          <i class="fas fa-car text-green-600 dark:text-green-400"></i>
+        </div>
+      </div>
+      <p class="text-2xl font-bold text-slate-800 dark:text-white" id="carpool-status">—</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="carpool-detail">Loading...</p>
+    </div>
+  </div>
+
+  <!-- ===== MAIN GRID ===== -->
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+    <!-- LEFT: Map + Route -->
+    <div class="xl:col-span-2 space-y-6">
+
+      <!-- Live Traffic Map -->
+      <div class="glass-card rounded-2xl overflow-hidden" id="map-section">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700">
+          <div>
+            <h3 class="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+              <i class="fas fa-map text-blue-500"></i> Live Traffic Map
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Real-time congestion in Dhaka</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 text-xs text-green-600"><div class="w-2 h-2 rounded-full bg-green-400"></div>Low</div>
+            <div class="flex items-center gap-1 text-xs text-amber-600"><div class="w-2 h-2 rounded-full bg-amber-400"></div>Medium</div>
+            <div class="flex items-center gap-1 text-xs text-red-600"><div class="w-2 h-2 rounded-full bg-red-400"></div>High</div>
+          </div>
+        </div>
+        <div id="map-container" class="w-full" style="height:380px; background:#f1f5f9;">
+          <div class="w-full h-full flex items-center justify-center text-slate-400">
+            <div class="text-center">
+              <i class="fas fa-map-marked-alt text-5xl mb-3 text-blue-300"></i>
+              <p class="text-sm">Loading map...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart Route Recommendation -->
+      <div class="glass-card rounded-2xl p-5" id="routes-section">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+            <i class="fas fa-route text-purple-500"></i> Smart Route Recommendation
+          </h3>
+          <button onclick="findRoutes()" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors">
+            <i class="fas fa-sync-alt"></i> Refresh
+          </button>
+        </div>
+
+        <!-- Route Input -->
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div>
+            <label class="text-xs text-slate-500 dark:text-slate-400 mb-1 block">Origin (lat,lon)</label>
+            <input id="route-origin" type="text" placeholder="23.7749,90.3988"
+              class="w-full text-sm border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 bg-white dark:bg-slate-700 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 dark:text-slate-400 mb-1 block">Destination (lat,lon)</label>
+            <input id="route-dest" type="text" placeholder="23.7805,90.4142"
+              class="w-full text-sm border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 bg-white dark:bg-slate-700 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div id="route-results" class="space-y-3">
+          <div class="shimmer h-20 rounded-xl"></div>
+          <div class="shimmer h-20 rounded-xl"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Schedule + Carpool + Notifications -->
+    <div class="space-y-6">
+
+      <!-- Weekly Schedule -->
+      <div class="glass-card rounded-2xl p-5" id="schedule-section">
+        <h3 class="font-semibold text-slate-800 dark:text-white flex items-center gap-2 mb-4">
+          <i class="fas fa-calendar-check text-blue-500"></i> My Schedule
+          <span class="ml-auto text-xs text-slate-500 dark:text-slate-400" id="schedule-week"></span>
+        </h3>
+        <div id="schedule-list" class="space-y-2">
+          <div class="shimmer h-12 rounded-xl"></div>
+          <div class="shimmer h-12 rounded-xl"></div>
+          <div class="shimmer h-12 rounded-xl"></div>
+        </div>
+      </div>
+
+      <!-- Carpool Group -->
+      <div class="glass-card rounded-2xl p-5" id="carpool-section">
+        <h3 class="font-semibold text-slate-800 dark:text-white flex items-center gap-2 mb-4">
+          <i class="fas fa-car-side text-green-500"></i> My Carpool Group
+        </h3>
+        <div id="carpool-details">
+          <div class="shimmer h-28 rounded-xl"></div>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="glass-card rounded-2xl p-5" id="notifications-section">
+        <h3 class="font-semibold text-slate-800 dark:text-white flex items-center gap-2 mb-4">
+          <i class="fas fa-bell text-amber-500"></i> Notifications
+        </h3>
+        <div id="notifications-list" class="space-y-2">
+          <div class="shimmer h-10 rounded-xl"></div>
+          <div class="shimmer h-10 rounded-xl"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WEEKLY CONGESTION CHART ===== -->
+  <div class="glass-card rounded-2xl p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+        <i class="fas fa-chart-line text-blue-500"></i> Congestion Pattern — This Week
+      </h3>
+      <div class="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+        <div class="w-3 h-3 rounded-sm bg-blue-500"></div>Morning
+        <div class="w-3 h-3 rounded-sm bg-amber-500 ml-2"></div>Evening
+      </div>
+    </div>
+    <div class="chart-wrapper">
+      <canvas id="congestion-chart"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // ======== PAGE TITLE ========
+  document.getElementById('page-title').textContent = 'My Dashboard';
+  document.getElementById('page-subtitle').textContent = new Date().toLocaleDateString('en-BD',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  // ======== LOAD SCHEDULE ========
+  async function loadSchedule() {
+    const data = await API.get('/scheduling/my/?days=7');
+    const list = document.getElementById('schedule-list');
+    const weekEl = document.getElementById('schedule-week');
+
+    if (!data || !data.length) {
+      list.innerHTML = '<p class="text-sm text-slate-400 text-center py-4">No schedule found</p>';
+      return;
+    }
+
+    const today = new Date().toISOString().split('T')[0];
+    weekEl.textContent = `${data.length} days`;
+
+    list.innerHTML = data.map(s => {
+      const isToday = s.date === today;
+      const modeColors = { office:'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300', remote:'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300', leave:'bg-slate-100 text-slate-500' };
+      const modeIcons = { office:'fa-building', remote:'fa-home', leave:'fa-umbrella-beach' };
+      const modeColor = modeColors[s.work_mode] || modeColors.office;
+      const modeIcon = modeIcons[s.work_mode] || 'fa-question';
+      const date = new Date(s.date + 'T00:00:00');
+      const dayLabel = date.toLocaleDateString('en-BD',{weekday:'short',day:'numeric',month:'short'});
+
+      return `
+        <div class="flex items-center gap-3 px-3 py-2.5 rounded-xl ${isToday ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'hover:bg-slate-50 dark:hover:bg-slate-700/40'} transition-colors">
+          <div class="text-xs text-slate-500 dark:text-slate-400 w-16 flex-shrink-0">${dayLabel}</div>
+          <div class="flex-1 flex items-center gap-2">
+            <span class="text-xs font-medium px-2 py-0.5 rounded-md ${modeColor} flex items-center gap-1">
+              <i class="fas ${modeIcon} text-[10px]"></i>${s.work_mode}
+            </span>
+            ${s.suggested_departure ? `<span class="text-xs text-slate-500 dark:text-slate-400"><i class="fas fa-clock text-[10px] mr-1"></i>${s.suggested_departure.slice(0,5)}</span>` : ''}
+          </div>
+          ${isToday ? '<span class="text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded font-semibold">TODAY</span>' : ''}
+        </div>
+      `;
+    }).join('');
+
+    // Update top stats from today's schedule
+    const todaySchedule = data.find(s => s.date === today);
+    if (todaySchedule) {
+      const badge = document.getElementById('work-mode-badge');
+      const modeIcon = document.getElementById('work-mode-icon');
+      if (badge) badge.textContent = todaySchedule.work_mode.toUpperCase();
+      if (todaySchedule.work_mode === 'remote') {
+        modeIcon.innerHTML = '<i class="fas fa-home text-green-600 dark:text-green-400"></i>';
+        modeIcon.className = 'w-9 h-9 rounded-xl flex items-center justify-center bg-green-100 dark:bg-green-900/40';
+      }
+      const deptEl = document.getElementById('work-mode-dept');
+      if (deptEl) deptEl.textContent = todaySchedule.department || '';
+
+      const deptTime = document.getElementById('departure-time');
+      if (deptTime) deptTime.textContent = todaySchedule.suggested_departure ? todaySchedule.suggested_departure.slice(0,5) : 'Remote';
+    }
+  }
+
+  // ======== LOAD CARPOOL ========
+  async function loadCarpool() {
+    const data = await API.get('/carpool/my/');
+    const detailEl = document.getElementById('carpool-details');
+    const statusEl = document.getElementById('carpool-status');
+    const detailStat = document.getElementById('carpool-detail');
+
+    if (!data || !data.length) {
+      detailEl.innerHTML = `
+        <div class="text-center py-4">
+          <i class="fas fa-car text-slate-300 dark:text-slate-600 text-3xl mb-2"></i>
+          <p class="text-sm text-slate-400">No carpool group assigned yet.</p>
+          <p class="text-xs text-slate-400 mt-1">Groups are auto-generated based on your cluster.</p>
+        </div>`;
+      if (statusEl) statusEl.textContent = 'None';
+      if (detailStat) detailStat.textContent = 'No group today';
+      return;
+    }
+
+    const group = data[0];
+    if (statusEl) statusEl.textContent = group.role === 'driver' ? 'Driver 🚗' : 'Passenger';
+    if (detailStat) detailStat.textContent = `${group.members_count} members`;
+
+    detailEl.innerHTML = `
+      <div class="p-4 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i class="fas fa-${group.role === 'driver' ? 'steering-wheel' : 'user'} text-green-600 text-sm"></i>
+            <span class="text-sm font-semibold text-green-800 dark:text-green-300 capitalize">${group.role}</span>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-green-200 dark:bg-green-800 text-green-800 dark:text-green-200 font-medium capitalize">${group.status}</span>
+        </div>
+        <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+          <div class="flex items-center gap-2"><i class="fas fa-clock text-slate-400 w-4 text-center"></i>${group.departure_time}</div>
+          <div class="flex items-center gap-2"><i class="fas fa-map-marker-alt text-slate-400 w-4 text-center"></i>${group.meeting_point}</div>
+          <div class="flex items-center gap-2"><i class="fas fa-users text-slate-400 w-4 text-center"></i>${group.members_count} members</div>
+          <div class="flex items-center gap-2"><i class="fas fa-leaf text-green-500 w-4 text-center"></i>${group.co2_saved?.toFixed(2)} kg CO₂ saved</div>
+        </div>
+      </div>`;
+  }
+
+  // ======== LOAD LIVE TRAFFIC ========
+  async function loadTrafficData() {
+    const data = await API.get('/traffic/live/');
+    if (!data?.data?.length) return;
+
+    const areas = data.data;
+    const maxArea = areas.reduce((a, b) => a.level > b.level ? a : b);
+    const levelEl = document.getElementById('traffic-level');
+    const labelEl = document.getElementById('traffic-label');
+
+    if (levelEl) levelEl.textContent = (maxArea.level * 100).toFixed(0) + '%';
+    if (labelEl) labelEl.textContent = maxArea.area;
+
+    // Color based on severity
+    if (levelEl) {
+      levelEl.className = 'text-2xl font-bold ';
+      if (maxArea.severity === 'high' || maxArea.severity === 'critical') levelEl.classList.add('text-red-600');
+      else if (maxArea.severity === 'medium') levelEl.classList.add('text-amber-600');
+      else levelEl.classList.add('text-green-600');
+    }
+  }
+
+  // ======== ROUTE FINDER ========
+  async function findRoutes() {
+    const originVal = document.getElementById('route-origin').value || '23.7749,90.3988';
+    const destVal = document.getElementById('route-dest').value || '23.7805,90.4142';
+    const [olat, olon] = originVal.split(',').map(Number);
+    const [dlat, dlon] = destVal.split(',').map(Number);
+
+    const resultEl = document.getElementById('route-results');
+    resultEl.innerHTML = '<div class="shimmer h-20 rounded-xl"></div>'.repeat(2);
+
+    const data = await API.post('/traffic/route/', {
+      origin_lat: olat, origin_lon: olon,
+      dest_lat: dlat, dest_lon: dlon,
+    });
+
+    if (!data?.routes?.length) {
+      resultEl.innerHTML = '<p class="text-sm text-slate-400 text-center py-4">No routes found</p>';
+      return;
+    }
+
+    const congColors = { low:'text-green-600 bg-green-50 dark:bg-green-900/30', medium:'text-amber-600 bg-amber-50 dark:bg-amber-900/30', high:'text-red-600 bg-red-50 dark:bg-red-900/30' };
+    const labels = ['🟢 Primary Route', '🔵 Alternative 1', '🟡 Alternative 2'];
+
+    resultEl.innerHTML = data.routes.map((route, i) => {
+      const cLevel = route.congestion_label || 'low';
+      return `
+        <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-600 hover:border-blue-400 cursor-pointer transition-all" onclick="selectRoute(${i})">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-semibold text-slate-800 dark:text-white">${labels[i] || `Route ${i+1}`}</span>
+            <span class="text-xs font-medium px-2 py-1 rounded-full ${congColors[cLevel]}">${cLevel}</span>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <span><i class="fas fa-road mr-1"></i>${route.total_distance_km} km</span>
+            <span><i class="fas fa-clock mr-1"></i>${route.total_time_min} min</span>
+            <span><i class="fas fa-traffic-light mr-1"></i>${(route.congestion_level * 100).toFixed(0)}% congestion</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function selectRoute(index) {
+    document.querySelectorAll('#route-results > div').forEach((el, i) => {
+      el.classList.toggle('ring-2', i === index);
+      el.classList.toggle('ring-blue-500', i === index);
+    });
+    showToast(`Route ${index + 1} selected`, 'success', 2000);
+  }
+
+  // ======== CONGESTION CHART ========
+  function initCongestionChart() {
+    const ctx = document.getElementById('congestion-chart');
+    if (!ctx) return;
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const today = new Date().getDay();
+    const labels = Array.from({length: 7}, (_, i) => days[(today - 6 + i + 7) % 7]);
+
+    const isDark = document.documentElement.classList.contains('dark');
+    const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+    const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+    window.congChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Morning Peak',
+            data: [0.65, 0.72, 0.68, 0.75, 0.80, 0.42, 0.30],
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59,130,246,.1)',
+            tension: 0.4, fill: true, pointRadius: 4,
+          },
+          {
+            label: 'Evening Peak',
+            data: [0.60, 0.78, 0.71, 0.73, 0.82, 0.45, 0.28],
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245,158,11,.1)',
+            tension: 0.4, fill: true, pointRadius: 4,
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+        scales: {
+          x: { grid:{ color:gridColor }, ticks:{ color:tickColor, font:{size:11} } },
+          y: {
+            grid:{ color:gridColor }, ticks:{ color:tickColor, font:{size:11},
+              callback: v => (v * 100).toFixed(0) + '%' },
+            min: 0, max: 1,
+          }
+        }
+      }
+    });
+  }
+
+  // ======== INIT MAP (Placeholder — swap with real Mapbox/Google) ========
+  function initMap() {
+    const container = document.getElementById('map-container');
+    if (!container) return;
+    // Real implementation: integrate Google Maps or Mapbox GL JS
+    container.innerHTML = `
+      <div class="relative w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-800 flex items-center justify-center">
+        <div class="absolute inset-0 opacity-20" style="background-image:url('https://api.mapbox.com/styles/v1/mapbox/dark-v11/static/90.4125,23.8103,11,0/800x400?access_token=YOUR_TOKEN');background-size:cover;"></div>
+        <div class="relative text-center">
+          <div class="inline-flex items-center gap-2 bg-white dark:bg-slate-800 rounded-xl px-4 py-2 shadow-lg mb-3">
+            <div class="w-3 h-3 rounded-full bg-green-400 animate-pulse"></div>
+            <span class="text-sm font-medium text-slate-700 dark:text-white">Live Dhaka Traffic</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Configure MAPBOX_API_KEY to enable live map</p>
+          <!-- Sample area markers -->
+          <div class="mt-4 flex flex-wrap justify-center gap-2">
+            ${[
+              {area:'Motijheel',level:'high'},
+              {area:'Gulshan',level:'medium'},
+              {area:'Mirpur',level:'high'},
+              {area:'Dhanmondi',level:'medium'},
+              {area:'Uttara',level:'low'},
+              {area:'Mohammadpur',level:'medium'},
+            ].map(a => `
+              <div class="flex items-center gap-1.5 bg-white dark:bg-slate-700 rounded-full px-3 py-1.5 shadow text-xs font-medium">
+                <div class="w-2 h-2 rounded-full ${a.level==='high'?'bg-red-400':a.level==='medium'?'bg-amber-400':'bg-green-400'} ${a.level==='high'?'animate-pulse':''}"></div>
+                ${a.area}
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // ======== INIT ========
+  document.addEventListener('DOMContentLoaded', async () => {
+    initMap();
+    initCongestionChart();
+    await Promise.all([loadSchedule(), loadCarpool(), loadTrafficData()]);
+    findRoutes();
+
+    // Notifications (placeholder)
+    document.getElementById('notifications-list').innerHTML = `
+      <div class="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer transition-colors">
+        <div class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center flex-shrink-0">
+          <i class="fas fa-calendar-check text-blue-600 dark:text-blue-400 text-xs"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-800 dark:text-white">Schedule Generated</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Your next week schedule is ready</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer transition-colors">
+        <div class="w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/40 flex items-center justify-center flex-shrink-0">
+          <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400 text-xs"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-800 dark:text-white">High Congestion Alert</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Motijheel: Critical congestion 8-10 AM</p>
+        </div>
+      </div>`;
+
+    document.getElementById('notif-badge').textContent = '2';
+    document.getElementById('notif-badge').classList.remove('hidden');
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,529 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dhaka Smart Traffic System{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { 50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a' },
+            accent:  { 400:'#34d399',500:'#10b981',600:'#059669' },
+            warn:    { 400:'#fbbf24',500:'#f59e0b',600:'#d97706' },
+            danger:  { 400:'#f87171',500:'#ef4444',600:'#dc2626' },
+          },
+          fontFamily: { sans: ['Inter','ui-sans-serif','system-ui'] },
+          animation: {
+            'pulse-fast': 'pulse 1s cubic-bezier(0.4,0,0.6,1) infinite',
+            'fade-in': 'fadeIn .4s ease-in-out',
+            'slide-in': 'slideIn .3s ease-out',
+            'counter': 'counter 1.5s ease-out',
+          },
+          keyframes: {
+            fadeIn: { '0%':{ opacity:'0' }, '100%':{ opacity:'1' } },
+            slideIn: { '0%':{ transform:'translateX(-100%)' }, '100%':{ transform:'translateX(0)' } },
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* ===== GLASSMORPHISM ===== */
+    .glass {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .glass-card {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.4);
+      box-shadow: 0 8px 32px rgba(31,38,135,0.12);
+    }
+    .dark .glass-card {
+      background: rgba(15,23,42,0.75);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    /* ===== GRADIENT TEXT ===== */
+    .gradient-text {
+      background: linear-gradient(135deg,#3b82f6,#8b5cf6,#06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    /* ===== SIDEBAR ===== */
+    .sidebar { transition: width .3s ease, transform .3s ease; }
+    .sidebar-collapsed { width:4rem; }
+    .sidebar-expanded  { width:16rem; }
+    .nav-item { transition: all .2s ease; }
+    .nav-item:hover,
+    .nav-item.active {
+      background: linear-gradient(90deg,rgba(59,130,246,.15),transparent);
+      border-left: 3px solid #3b82f6;
+    }
+    /* ===== STAT CARD ===== */
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s,box-shadow .2s;
+    }
+    .stat-card:hover { transform:translateY(-4px); box-shadow:0 16px 48px rgba(59,130,246,.15); }
+    .stat-card::before {
+      content:'';
+      position:absolute; top:-50%; right:-20%;
+      width:200px; height:200px;
+      background: radial-gradient(circle,rgba(59,130,246,.1),transparent 70%);
+      pointer-events:none;
+    }
+    /* ===== CONGESTION COLORS ===== */
+    .cong-low    { color:#10b981; } .cong-bg-low    { background:#d1fae5; }
+    .cong-medium { color:#f59e0b; } .cong-bg-medium { background:#fef3c7; }
+    .cong-high   { color:#ef4444; } .cong-bg-high   { background:#fee2e2; }
+    .cong-critical { color:#7c3aed; animation: pulse 1s infinite; }
+    /* ===== BLINKING ALERT ===== */
+    .blink-alert { animation: blink 1s step-start infinite; }
+    @keyframes blink { 50% { opacity:.3; } }
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width:6px; height:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:#94a3b8; border-radius:3px; }
+    /* ===== DARK MODE TRANSITIONS ===== */
+    * { transition: background-color .2s,border-color .2s,color .15s; }
+    /* ===== LOADING SHIMMER ===== */
+    .shimmer {
+      background: linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);
+      background-size:200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    .dark .shimmer {
+      background: linear-gradient(90deg,#1e293b 25%,#334155 50%,#1e293b 75%);
+      background-size:200% 100%;
+    }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+    /* ===== MAP CONTAINER ===== */
+    #map-container { min-height: 400px; }
+    /* ===== CHART CANVAS ===== */
+    .chart-wrapper { position:relative; height:250px; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans min-h-screen">
+
+  <!-- ===== NOTIFICATION TOAST ===== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ===== CONGESTION ALERT BANNER ===== -->
+  <div id="alert-banner" class="hidden fixed top-0 left-0 right-0 z-50 bg-red-600 text-white text-center py-2 px-4 text-sm font-semibold flex items-center justify-center gap-2">
+    <span class="blink-alert">⚠️</span>
+    <span id="alert-message">Critical congestion alert!</span>
+    <button onclick="document.getElementById('alert-banner').classList.add('hidden')" class="ml-4 text-white/80 hover:text-white">✕</button>
+  </div>
+
+  {% block public_content %}{% endblock %}
+
+  <div class="flex h-screen overflow-hidden" id="app-container" style="display:none!important">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside id="sidebar" class="sidebar sidebar-expanded flex-shrink-0 bg-white dark:bg-slate-800 shadow-lg z-40 flex flex-col border-r border-slate-200 dark:border-slate-700">
+
+      <!-- Logo -->
+      <div class="flex items-center gap-3 px-4 py-5 border-b border-slate-200 dark:border-slate-700">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0">
+          <i class="fas fa-traffic-light text-white text-sm"></i>
+        </div>
+        <div id="sidebar-brand" class="overflow-hidden">
+          <p class="text-sm font-bold text-slate-800 dark:text-white leading-tight">Dhaka Smart</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Traffic System</p>
+        </div>
+      </div>
+
+      <!-- Role Badge -->
+      <div id="sidebar-role-badge" class="mx-3 mt-3 px-3 py-2 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center gap-2">
+        <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+        <span id="role-label" class="text-xs font-semibold text-blue-700 dark:text-blue-300 truncate">Loading...</span>
+      </div>
+
+      <!-- Nav -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
+        <!-- Injected dynamically by JS based on role -->
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="border-t border-slate-200 dark:border-slate-700 p-3 space-y-1">
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleDarkMode()" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 text-sm">
+          <i id="dark-icon" class="fas fa-moon w-4 text-center"></i>
+          <span id="sidebar-dark-label" class="sidebar-label">Dark Mode</span>
+        </button>
+        <!-- Logout -->
+        <button onclick="logout()" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-500 hover:text-red-600 text-sm">
+          <i class="fas fa-sign-out-alt w-4 text-center"></i>
+          <span class="sidebar-label">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+
+      <!-- Top Header -->
+      <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-3 flex items-center justify-between flex-shrink-0 shadow-sm">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div>
+            <h1 id="page-title" class="text-lg font-semibold text-slate-800 dark:text-white">Dashboard</h1>
+            <p id="page-subtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <!-- Live time -->
+          <div class="hidden md:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-full">
+            <i class="fas fa-clock"></i>
+            <span id="live-time"></span>
+          </div>
+          <!-- Congestion Status -->
+          <div id="congestion-status-badge" class="hidden md:flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400">
+            <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+            <span id="congestion-status-text">Low Traffic</span>
+          </div>
+          <!-- Notifications -->
+          <button class="relative p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500">
+            <i class="fas fa-bell text-sm"></i>
+            <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center">0</span>
+          </button>
+          <!-- Avatar -->
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold" id="user-avatar-initials"></div>
+            <span class="hidden md:block text-sm font-medium text-slate-700 dark:text-slate-200" id="user-name-header">...</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main id="main-content" class="flex-1 overflow-y-auto p-6 animate-fade-in">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script>
+    // ========== GLOBAL STATE ==========
+    const APP = {
+      token: localStorage.getItem('access_token'),
+      refreshToken: localStorage.getItem('refresh_token'),
+      user: JSON.parse(localStorage.getItem('user') || 'null'),
+      darkMode: localStorage.getItem('darkMode') === 'true',
+      wsConnection: null,
+      pollInterval: null,
+    };
+
+    // ========== JWT AUTH GUARD ==========
+    // Show app shell only if a token exists; otherwise redirect to login.
+    // Public pages (index, login) do NOT extend base.html so this runs only on dashboard pages.
+    (function authGuard() {
+      const appEl = document.getElementById('app-container');
+      if (!appEl) return; // public page — nothing to guard
+      if (!APP.token || !APP.user) {
+        window.location.href = '/login/';
+        return;
+      }
+      // Token present — reveal the shell
+      appEl.style.removeProperty('display');
+    })();
+
+    // ========== DARK MODE ==========
+    function toggleDarkMode() {
+      APP.darkMode = !APP.darkMode;
+      localStorage.setItem('darkMode', APP.darkMode);
+      document.documentElement.classList.toggle('dark', APP.darkMode);
+      const icon = document.getElementById('dark-icon');
+      if (icon) icon.className = APP.darkMode ? 'fas fa-sun w-4 text-center' : 'fas fa-moon w-4 text-center';
+    }
+    // Apply on load
+    if (APP.darkMode) document.documentElement.classList.add('dark');
+
+    // ========== LIVE CLOCK ==========
+    function updateClock() {
+      const el = document.getElementById('live-time');
+      if (!el) return;
+      const now = new Date();
+      el.textContent = now.toLocaleTimeString('en-BD', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+      }) + ' BD';
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ========== API CLIENT ==========
+    const API = {
+      BASE: '/api/v1',
+
+      async request(method, path, data = null, opts = {}) {
+        const headers = {
+          'Content-Type': 'application/json',
+          ...(APP.token ? { 'Authorization': `Bearer ${APP.token}` } : {}),
+          ...opts.headers,
+        };
+        const config = { method, headers };
+        if (data) config.body = JSON.stringify(data);
+        try {
+          let res = await fetch(`${this.BASE}${path}`, config);
+          if (res.status === 401) {
+            const refreshed = await this.refreshToken();
+            if (refreshed) {
+              headers['Authorization'] = `Bearer ${APP.token}`;
+              res = await fetch(`${this.BASE}${path}`, { ...config, headers });
+            } else {
+              window.location.href = '/login/';
+              return;
+            }
+          }
+          const contentType = res.headers.get('content-type');
+          if (contentType && contentType.includes('application/json')) {
+            return await res.json();
+          }
+          return res;
+        } catch (err) {
+          console.error('API Error:', err);
+          showToast('Network error. Please try again.', 'error');
+        }
+      },
+
+      get: (path, opts) => API.request('GET', path, null, opts),
+      post: (path, data, opts) => API.request('POST', path, data, opts),
+      patch: (path, data, opts) => API.request('PATCH', path, data, opts),
+      delete: (path, opts) => API.request('DELETE', path, null, opts),
+
+      async refreshToken() {
+        if (!APP.refreshToken) return false;
+        try {
+          const res = await fetch(`${this.BASE}/auth/token/refresh/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh: APP.refreshToken }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            APP.token = data.access;
+            localStorage.setItem('access_token', data.access);
+            return true;
+          }
+        } catch {}
+        return false;
+      }
+    };
+
+    // ========== TOAST NOTIFICATIONS ==========
+    function showToast(message, type = 'info', duration = 4000) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        info: 'bg-blue-600', success: 'bg-green-600',
+        error: 'bg-red-600', warning: 'bg-amber-500'
+      };
+      const icons = { info: 'fa-info-circle', success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle' };
+      const toast = document.createElement('div');
+      toast.className = `${colors[type]} text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium animate-fade-in`;
+      toast.innerHTML = `<i class="fas ${icons[type]}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity='0'; toast.style.transition='opacity .3s'; setTimeout(()=>toast.remove(), 300); }, duration);
+    }
+
+    // ========== CONGESTION ALERT ==========
+    function showCongestionAlert(message) {
+      const banner = document.getElementById('alert-banner');
+      const msg = document.getElementById('alert-message');
+      if (banner && msg) {
+        msg.textContent = message;
+        banner.classList.remove('hidden');
+        setTimeout(() => banner.classList.add('hidden'), 10000);
+      }
+      showToast(message, 'error', 8000);
+    }
+
+    // ========== SIDEBAR ==========
+    let sidebarExpanded = true;
+    function toggleSidebar() {
+      sidebarExpanded = !sidebarExpanded;
+      const sidebar = document.getElementById('sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const brand = document.getElementById('sidebar-brand');
+      const roleBadge = document.getElementById('sidebar-role-badge');
+      sidebar.classList.toggle('sidebar-collapsed', !sidebarExpanded);
+      sidebar.classList.toggle('sidebar-expanded', sidebarExpanded);
+      labels.forEach(l => l.classList.toggle('hidden', !sidebarExpanded));
+      if (brand) brand.classList.toggle('hidden', !sidebarExpanded);
+      if (roleBadge) roleBadge.classList.toggle('hidden', !sidebarExpanded);
+    }
+
+    // ========== ANIMATED COUNTERS ==========
+    function animateCounter(el, target, duration = 1500, suffix = '') {
+      if (!el) return;
+      const start = 0;
+      const step = target / (duration / 16);
+      let current = start;
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) { current = target; clearInterval(timer); }
+        el.textContent = Math.floor(current).toLocaleString() + suffix;
+      }, 16);
+    }
+
+    // ========== USER INIT ==========
+    function initUser() {
+      if (!APP.user) return;
+      const initials = APP.user.full_name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+      const el = document.getElementById('user-avatar-initials');
+      if (el) el.textContent = initials || '?';
+      const nameEl = document.getElementById('user-name-header');
+      if (nameEl) nameEl.textContent = APP.user.full_name || APP.user.email;
+      const roleEl = document.getElementById('role-label');
+      if (roleEl) {
+        const roleLabels = { super_admin: '⚡ Super Admin', org_admin: '🏢 HR Admin', employee: '👤 Employee', government: '🏛️ Gov Officer' };
+        roleEl.textContent = roleLabels[APP.user.role] || APP.user.role;
+      }
+      buildSidebar(APP.user.role);
+    }
+
+    // ========== SIDEBAR NAV BUILDER ==========
+    const NAV_CONFIG = {
+      employee: [
+        { icon:'fa-home', label:'My Dashboard', href:'/dashboard/' },
+        { icon:'fa-calendar-check', label:'My Schedule', href:'/dashboard/#schedule' },
+        { icon:'fa-route', label:'Smart Routes', href:'/dashboard/#routes' },
+        { icon:'fa-car', label:'Carpool', href:'/dashboard/#carpool' },
+        { icon:'fa-map', label:'Traffic Map', href:'/dashboard/#map' },
+        { icon:'fa-bell', label:'Notifications', href:'/dashboard/#notifications' },
+      ],
+      org_admin: [
+        { icon:'fa-tachometer-alt', label:'Overview', href:'/dashboard/hr/' },
+        { icon:'fa-users', label:'Employees', href:'/dashboard/hr/#employees' },
+        { icon:'fa-calendar-alt', label:'Schedule Manager', href:'/dashboard/hr/#schedule' },
+        { icon:'fa-sliders-h', label:'Stagger Control', href:'/dashboard/hr/#stagger' },
+        { icon:'fa-chart-pie', label:'Analytics', href:'/dashboard/hr/#analytics' },
+        { icon:'fa-car-side', label:'Carpool Groups', href:'/dashboard/hr/#carpool' },
+        { icon:'fa-file-export', label:'Export Reports', href:'/dashboard/hr/#export' },
+      ],
+      government: [
+        { icon:'fa-city', label:'City Overview', href:'/dashboard/government/' },
+        { icon:'fa-fire', label:'Congestion Heatmap', href:'/dashboard/government/#heatmap' },
+        { icon:'fa-chart-line', label:'Traffic Trends', href:'/dashboard/government/#trends' },
+        { icon:'fa-exclamation-triangle', label:'Alerts', href:'/dashboard/government/#alerts' },
+        { icon:'fa-leaf', label:'Impact Stats', href:'/dashboard/government/#impact' },
+      ],
+      super_admin: [
+        { icon:'fa-layer-group', label:'Platform Overview', href:'/dashboard/admin/' },
+        { icon:'fa-building', label:'Organizations', href:'/dashboard/admin/#orgs' },
+        { icon:'fa-users-cog', label:'Users', href:'/dashboard/admin/#users' },
+        { icon:'fa-robot', label:'AI Engine', href:'/dashboard/admin/#ai' },
+        { icon:'fa-history', label:'Audit Logs', href:'/dashboard/admin/#audit' },
+        { icon:'fa-cog', label:'Settings', href:'/dashboard/admin/#settings' },
+      ],
+    };
+
+    function buildSidebar(role) {
+      const nav = document.getElementById('sidebar-nav');
+      if (!nav) return;
+      const items = NAV_CONFIG[role] || NAV_CONFIG.employee;
+      nav.innerHTML = items.map(item => `
+        <a href="${item.href}" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 text-sm group">
+          <i class="fas ${item.icon} w-4 text-center text-slate-400 group-hover:text-blue-500 flex-shrink-0"></i>
+          <span class="sidebar-label ${sidebarExpanded ? '' : 'hidden'}">${item.label}</span>
+        </a>
+      `).join('');
+
+      // Mark active
+      const currentPath = window.location.pathname;
+      nav.querySelectorAll('a').forEach(a => {
+        if (a.pathname === currentPath) a.classList.add('active');
+      });
+    }
+
+    // ========== LOGOUT ==========
+    async function logout() {
+      try {
+        await API.post('/auth/logout/', { refresh: APP.refreshToken });
+      } catch {}
+      localStorage.clear();
+      window.location.href = '/login/';
+    }
+
+    // ========== WEBSOCKET ==========
+    function initWebSocket() {
+      const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${protocol}//${location.host}/ws/congestion/`);
+
+      ws.onopen = () => console.log('🟢 WS Connected');
+      ws.onclose = () => { setTimeout(initWebSocket, 5000); };
+      ws.onerror = (e) => console.warn('WS Error, falling back to polling');
+
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if (data.type === 'congestion_snapshot') {
+          updateCongestionStatus(data.data);
+        } else if (data.type === 'alert') {
+          data.alerts.forEach(a => {
+            showCongestionAlert(`⚠️ ${a.area}: ${a.severity.toUpperCase()} congestion predicted`);
+          });
+        }
+      };
+      APP.wsConnection = ws;
+    }
+
+    function updateCongestionStatus(areas) {
+      if (!areas || !areas.length) return;
+      const maxLevel = Math.max(...areas.map(a => a.level));
+      const badge = document.getElementById('congestion-status-badge');
+      const text = document.getElementById('congestion-status-text');
+      if (!badge || !text) return;
+
+      badge.classList.remove('hidden');
+      if (maxLevel >= 0.75) {
+        badge.className = 'hidden md:flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400';
+        badge.querySelector('.rounded-full').className = 'w-2 h-2 rounded-full bg-red-400 animate-pulse';
+        text.textContent = 'High Congestion';
+      } else if (maxLevel >= 0.50) {
+        badge.className = 'hidden md:flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400';
+        text.textContent = 'Moderate Traffic';
+      } else {
+        badge.className = 'hidden md:flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400';
+        text.textContent = 'Low Traffic';
+      }
+    }
+
+    // ========== POLLING FALLBACK ==========
+    function startPolling() {
+      APP.pollInterval = setInterval(async () => {
+        const data = await API.get('/traffic/live/');
+        if (data?.data) updateCongestionStatus(data.data);
+      }, 30000);
+    }
+
+    // ========== INIT ==========
+    document.addEventListener('DOMContentLoaded', () => {
+      initUser();
+      if (APP.user) {
+        // Try WS first, fallback to polling
+        try { initWebSocket(); }
+        catch(e) { startPolling(); }
+        // Start polling anyway as backup
+        startPolling();
+      }
+    });
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

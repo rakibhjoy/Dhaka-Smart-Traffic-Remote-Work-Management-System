@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+{% block title %}Government Dashboard — Dhaka Smart Traffic{% endblock %}
+
+{% block content %}
+<div id="gov-dashboard" class="space-y-6">
+
+  <!-- ===== CITY KPI ROW ===== -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="glass-card rounded-2xl p-5 stat-card">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">City Congestion</span>
+        <div class="w-9 h-9 rounded-xl bg-red-100 dark:bg-red-900/40 flex items-center justify-center">
+          <i class="fas fa-traffic-light text-red-600 dark:text-red-400"></i>
+        </div>
+      </div>
+      <p class="text-3xl font-bold" id="city-congestion-val">—</p>
+      <div id="city-congestion-bar" class="mt-2 h-1.5 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-700">
+        <div id="city-congestion-fill" class="h-full bg-red-500 rounded-full transition-all duration-700" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="glass-card rounded-2xl p-5 stat-card">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Vehicles Saved</span>
+        <div class="w-9 h-9 rounded-xl bg-green-100 dark:bg-green-900/40 flex items-center justify-center">
+          <i class="fas fa-car text-green-600 dark:text-green-400"></i>
+        </div>
+      </div>
+      <p class="text-3xl font-bold text-green-600 dark:text-green-400" id="city-vehicles">—</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">today vs baseline</p>
+    </div>
+    <div class="glass-card rounded-2xl p-5 stat-card">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">CO₂ Saved</span>
+        <div class="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center">
+          <i class="fas fa-leaf text-teal-600 dark:text-teal-400"></i>
+        </div>
+      </div>
+      <p class="text-3xl font-bold text-teal-600 dark:text-teal-400" id="city-co2">—</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">kg CO₂ saved today</p>
+    </div>
+    <div class="glass-card rounded-2xl p-5 stat-card">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Org Compliance</span>
+        <div class="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center">
+          <i class="fas fa-building text-purple-600 dark:text-purple-400"></i>
+        </div>
+      </div>
+      <p class="text-3xl font-bold text-purple-600 dark:text-purple-400" id="city-orgs">—</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">organizations enrolled</p>
+    </div>
+  </div>
+
+  <!-- ===== ACTIONS + ALERTS ===== -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="lg:col-span-2 glass-card rounded-2xl p-5">
+      <h3 class="font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+        <i class="fas fa-bolt text-amber-500"></i> Control Center
+      </h3>
+      <div class="flex flex-wrap gap-3">
+        <button onclick="triggerPrediction()"
+          class="flex items-center gap-2 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:shadow-lg">
+          <i class="fas fa-brain"></i> Run AI Prediction
+        </button>
+        <button onclick="refreshData()"
+          class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 dark:bg-slate-600 dark:hover:bg-slate-500 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i class="fas fa-sync-alt"></i> Refresh Data
+        </button>
+        <button onclick="runCityImpact()"
+          class="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i class="fas fa-calculator"></i> City-Wide Simulation
+        </button>
+        <button onclick="exportReport()"
+          class="flex items-center gap-2 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i class="fas fa-file-download text-blue-600"></i> Download Report
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Alerts Panel -->
+    <div class="glass-card rounded-2xl p-5">
+      <h3 class="font-semibold text-slate-800 dark:text-white mb-3 flex items-center gap-2">
+        <i class="fas fa-bell text-red-500"></i> Live Alerts
+        <span id="alert-count" class="ml-auto text-xs bg-red-500 text-white px-2 py-0.5 rounded-full">0</span>
+      </h3>
+      <div id="alert-list" class="space-y-2 max-h-28 overflow-y-auto">
+        <p class="text-xs text-slate-400">No active alerts</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AREA CONGESTION TABLE + HEATMAP ===== -->
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+    <!-- Area Stats Table -->
+    <div class="lg:col-span-2 glass-card rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h3 class="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+          <i class="fas fa-map-marker-alt text-red-500"></i> Area Congestion
+        </h3>
+        <span id="last-updated-time" class="text-xs text-slate-400"></span>
+      </div>
+      <div class="overflow-y-auto" style="max-height:360px">
+        <table class="w-full text-sm">
+          <thead class="sticky top-0 bg-slate-50 dark:bg-slate-700/70">
+            <tr>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Area</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Level</th>
+              <th class="text-right px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Speed</th>
+            </tr>
+          </thead>
+          <tbody id="area-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Congestion Heatmap / Visual Grid -->
+    <div class="lg:col-span-3 glass-card rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+          <i class="fas fa-map text-blue-500"></i> Dhaka Congestion Map
+        </h3>
+        <select id="map-toggle" onchange="toggleMapView(this.value)"
+          class="text-xs border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1.5 bg-white dark:bg-slate-700 text-slate-800 dark:text-white">
+          <option value="grid">Area Grid</option>
+          <option value="chart">Timeline</option>
+        </select>
+      </div>
+
+      <!-- Area Grid Heatmap -->
+      <div id="area-grid" class="grid grid-cols-3 gap-2" style="min-height:300px">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- Chart view (hidden by default) -->
+      <div id="timeline-view" class="hidden" style="height:300px">
+        <canvas id="congestion-timeline"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PREDICTION + HISTORICAL CHARTS ===== -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- 30-Day Historical -->
+    <div class="glass-card rounded-2xl p-5">
+      <h3 class="font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+        <i class="fas fa-chart-area text-blue-500"></i> 30-Day Congestion History
+      </h3>
+      <div style="height:250px"><canvas id="history-chart"></canvas></div>
+    </div>
+
+    <!-- Hourly Peak Spread -->
+    <div class="glass-card rounded-2xl p-5">
+      <h3 class="font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+        <i class="fas fa-clock text-amber-500"></i> Today's Hourly Pattern
+      </h3>
+      <div style="height:250px"><canvas id="hourly-chart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ===== PREDICTION ALERTS TABLE ===== -->
+  <div class="glass-card rounded-2xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700">
+      <h3 class="font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+        <i class="fas fa-robot text-purple-500"></i> AI Prediction Alerts (Next 3 Hours)
+      </h3>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 dark:bg-slate-700/50">
+          <tr>
+            <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Area</th>
+            <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Time</th>
+            <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Predicted Level</th>
+            <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Severity</th>
+            <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Confidence</th>
+          </tr>
+        </thead>
+        <tbody id="prediction-tbody">
+          <tr><td colspan="5" class="text-center py-8 text-slate-400 text-sm">Loading predictions...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.getElementById('page-title').textContent = 'Government Dashboard';
+  let historicalChart, hourlyChart, timelineChart;
+
+  const SEVERITY_COLORS = { low:'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400', medium:'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400', high:'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400', critical:'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' };
+  const AREA_BG = { low:'bg-green-500', medium:'bg-yellow-500', high:'bg-orange-500', critical:'bg-red-600' };
+
+  // ========== LIVE CONGESTION ==========
+  async function loadLiveCongestion() {
+    const data = await API.get('/traffic/live/');
+    if (!data) return;
+
+    // KPI
+    const avg = data.average_congestion || 0;
+    const pct = Math.round(avg * 100);
+    document.getElementById('city-congestion-val').textContent = pct + '%';
+    document.getElementById('city-congestion-val').className = 'text-3xl font-bold ' + (pct > 75 ? 'text-red-600' : pct > 50 ? 'text-amber-600' : 'text-green-600');
+    document.getElementById('city-congestion-fill').style.width = pct + '%';
+    document.getElementById('city-congestion-fill').className = `h-full rounded-full transition-all duration-700 ${pct>75?'bg-red-500':pct>50?'bg-amber-500':'bg-green-500'}`;
+
+    document.getElementById('last-updated-time').textContent = 'Updated: ' + new Date().toLocaleTimeString('en-BD');
+
+    // Alerts
+    const alerts = data.active_alerts || [];
+    document.getElementById('alert-count').textContent = alerts.length;
+    const alertList = document.getElementById('alert-list');
+    if (alerts.length) {
+      alertList.innerHTML = alerts.map(a => `
+        <div class="flex items-center gap-2 p-2 rounded-lg bg-red-50 dark:bg-red-900/20">
+          <i class="fas fa-exclamation-circle text-red-500 text-xs"></i>
+          <span class="text-xs text-slate-700 dark:text-slate-300">${a.area_name}: <b class="text-red-600">${a.severity}</b></span>
+        </div>`).join('');
+    }
+
+    // Area table
+    const areas = data.areas || [];
+    renderAreaTable(areas);
+    renderAreaGrid(areas);
+
+    // Predictions table
+    const preds = data.predictions || [];
+    renderPredictionsTable(preds);
+  }
+
+  function renderAreaTable(areas) {
+    const tbody = document.getElementById('area-table');
+    const badge = lvl => `<div class="inline-flex items-center gap-1"><div class="w-1.5 h-1.5 rounded-full ${lvl>0.75?'bg-red-500':lvl>0.5?'bg-orange-500':lvl>0.25?'bg-yellow-500':'bg-green-500'}"></div><span>${Math.round(lvl*100)}%</span></div>`;
+    tbody.innerHTML = areas.map(a => `
+      <tr class="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
+        <td class="px-4 py-3 text-sm font-medium text-slate-800 dark:text-white">${a.area_name}</td>
+        <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">${badge(a.avg_congestion)}</td>
+        <td class="px-4 py-3 text-right text-xs text-slate-500 dark:text-slate-400">${Math.round(a.avg_speed||0)} km/h</td>
+      </tr>`).join('');
+  }
+
+  function renderAreaGrid(areas) {
+    const grid = document.getElementById('area-grid');
+    if (!areas.length) { grid.innerHTML = '<p class="col-span-3 text-center text-slate-400 text-sm py-8">No area data</p>'; return; }
+    grid.innerHTML = areas.map(a => {
+      const lvl = a.avg_congestion;
+      const cls = lvl > 0.75 ? 'bg-red-500' : lvl > 0.5 ? 'bg-orange-500' : lvl > 0.25 ? 'bg-yellow-500' : 'bg-green-500';
+      return `
+        <div class="rounded-xl p-3 ${cls} bg-opacity-90 text-white cursor-pointer hover:scale-105 transition-transform" title="${a.area_name}: ${Math.round(lvl*100)}%">
+          <p class="text-xs font-semibold truncate">${a.area_name}</p>
+          <p class="text-lg font-bold">${Math.round(lvl*100)}%</p>
+          <p class="text-xs opacity-80">${Math.round(a.avg_speed||0)} km/h</p>
+        </div>`;
+    }).join('');
+  }
+
+  function renderPredictionsTable(predictions) {
+    const tbody = document.getElementById('prediction-tbody');
+    if (!predictions?.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-slate-400 text-sm">No predictions available — run AI Prediction</td></tr>';
+      return;
+    }
+    tbody.innerHTML = predictions.map(p => `
+      <tr class="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
+        <td class="px-4 py-3 text-sm font-medium text-slate-800 dark:text-white">${p.area_name || '—'}</td>
+        <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">${p.predicted_hour || p.prediction_time || '—'}</td>
+        <td class="px-4 py-3">
+          <div class="w-24 bg-slate-100 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
+            <div class="h-full ${(p.predicted_level||0)>0.75?'bg-red-500':(p.predicted_level||0)>0.5?'bg-orange-500':'bg-yellow-500'} rounded-full" style="width:${Math.round((p.predicted_level||0)*100)}%"></div>
+          </div>
+          <span class="text-xs text-slate-500 dark:text-slate-400">${Math.round((p.predicted_level||0)*100)}%</span>
+        </td>
+        <td class="px-4 py-3"><span class="text-xs px-2.5 py-1 rounded-full ${SEVERITY_COLORS[p.severity] || ''} font-medium capitalize">${p.severity || '—'}</span></td>
+        <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">${p.confidence ? (p.confidence * 100).toFixed(0) + '%' : '—'}</td>
+      </tr>`).join('');
+  }
+
+  // ========== CITY-WIDE KPIs ==========
+  async function loadCityStats() {
+    const data = await API.get('/scheduling/impact/?city_wide=true');
+    if (!data) return;
+    animateCounter(document.getElementById('city-vehicles'), data.vehicles_saved || 0);
+    animateCounter(document.getElementById('city-co2'), data.co2_saved_kg || 0, 1500, 'kg');
+    document.getElementById('city-orgs').textContent = data.organizations_count || '—';
+  }
+
+  // ========== ANALYTICS ==========
+  async function loadAnalytics() {
+    const data = await API.get('/analytics/congestion/');
+    if (!data) return;
+    const isDark = document.documentElement.classList.contains('dark');
+    const gridColor = isDark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)';
+    const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+    // 30-day history
+    const hist = data.daily_trend || [];
+    if (historicalChart) historicalChart.destroy();
+    historicalChart = new Chart(document.getElementById('history-chart'), {
+      type: 'line',
+      data: {
+        labels: hist.map(d => d.date?.slice(5)),
+        datasets: [{
+          label: 'Avg Congestion %',
+          data: hist.map(d => Math.round((d.avg_congestion || 0) * 100)),
+          fill: true,
+          backgroundColor: 'rgba(59,130,246,.1)',
+          borderColor: '#3b82f6',
+          borderWidth: 2,
+          tension: 0.4,
+          pointRadius: 2,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid:{color:gridColor}, ticks:{color:tickColor,font:{size:10},maxTicksLimit:10} },
+          y: { grid:{color:gridColor}, ticks:{color:tickColor, callback: v => v+'%'}, max:100, min:0 }
+        }
+      }
+    });
+
+    // Hourly
+    const hourly = data.hourly_pattern || [];
+    if (hourlyChart) hourlyChart.destroy();
+    hourlyChart = new Chart(document.getElementById('hourly-chart'), {
+      type: 'bar',
+      data: {
+        labels: hourly.map(h => `${h.hour}:00`),
+        datasets: [{
+          label: 'Avg Congestion %',
+          data: hourly.map(h => Math.round((h.avg_congestion || 0) * 100)),
+          backgroundColor: hourly.map(h => (h.avg_congestion||0) > 0.75 ? 'rgba(239,68,68,.8)' : (h.avg_congestion||0) > 0.5 ? 'rgba(245,158,11,.8)' : 'rgba(16,185,129,.8)'),
+          borderRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid:{display:false}, ticks:{color:tickColor,font:{size:10}} },
+          y: { grid:{color:gridColor}, ticks:{color:tickColor, callback: v => v+'%'}, max:100, min:0 }
+        }
+      }
+    });
+  }
+
+  // ========== TOGGLE MAP/CHART VIEW ==========
+  function toggleMapView(val) {
+    document.getElementById('area-grid').classList.toggle('hidden', val === 'chart');
+    document.getElementById('timeline-view').classList.toggle('hidden', val === 'grid');
+  }
+
+  // ========== ACTIONS ==========
+  async function triggerPrediction() {
+    const btn = document.querySelector('[onclick="triggerPrediction()"]');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running...';
+    btn.disabled = true;
+    const result = await API.post('/traffic/predict/', {});
+    btn.innerHTML = '<i class="fas fa-brain"></i> Run AI Prediction';
+    btn.disabled = false;
+    if (result?.status === 'success') {
+      showToast(`AI generated ${result.predictions_count} predictions`, 'success');
+      await loadLiveCongestion();
+    } else {
+      showToast('Prediction failed', 'error');
+    }
+  }
+
+  async function refreshData() {
+    showToast('Refreshing data...', 'info', 2000);
+    await Promise.all([loadLiveCongestion(), loadCityStats(), loadAnalytics()]);
+    showToast('Data refreshed', 'success');
+  }
+
+  async function runCityImpact() {
+    const data = await API.post('/scheduling/impact/', { city_wide: true });
+    if (!data) return;
+    showToast(`City-wide: ${data.vehicles_saved||0} vehicles saved, ${data.co2_saved_kg||0}kg CO₂ saved`, 'success', 5000);
+  }
+
+  function exportReport() {
+    window.open(`/api/v1/analytics/export/pdf/?city_wide=true&date=${new Date().toISOString().split('T')[0]}`, '_blank');
+  }
+
+  // ========== INIT ==========
+  document.addEventListener('DOMContentLoaded', async () => {
+    await Promise.all([loadLiveCongestion(), loadCityStats(), loadAnalytics()]);
+    // Auto-refresh every 2 min
+    setInterval(loadLiveCongestion, 120000);
+  });
+</script>
+{% endblock %}

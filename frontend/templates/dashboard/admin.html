@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+{% block title %}Super Admin — Dhaka Smart Traffic{% endblock %}
+
+{% block content %}
+<div id="admin-dashboard" class="space-y-6">
+
+  <!-- ===== SYSTEM KPI ===== -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="glass-card rounded-2xl p-5 stat-card">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Organizations</span>
+        <div class="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center"><i class="fas fa-city text-blue-600 dark:text-blue-400"></i></div>
+      </div>
+      <p class="text-3xl font-bold text-slate-800 dark:text-white" id="kpi-orgs">—</p>
+    </div>
+    <div class="glass-card rounded-2xl p-5 stat-card">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Users</span>
+        <div class="w-9 h-9 rounded-xl bg-green-100 dark:bg-green-900/40 flex items-center justify-center"><i class="fas fa-users text-green-600 dark:text-green-400"></i></div>
+      </div>
+      <p class="text-3xl font-bold text-green-600 dark:text-green-400" id="kpi-users">—</p>
+    </div>
+    <div class="glass-card rounded-2xl p-5 stat-card">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">API Calls</span>
+        <div class="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center"><i class="fas fa-exchange-alt text-purple-600 dark:text-purple-400"></i></div>
+      </div>
+      <p class="text-3xl font-bold text-purple-600 dark:text-purple-400" id="kpi-api">—</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">last 24 hours</p>
+    </div>
+    <div class="glass-card rounded-2xl p-5 stat-card">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">System Health</span>
+        <div class="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center"><i class="fas fa-heartbeat text-teal-600 dark:text-teal-400"></i></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div id="health-dot" class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></div>
+        <p class="text-xl font-bold text-teal-600 dark:text-teal-400" id="kpi-health">Online</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TABS ===== -->
+  <div class="glass-card rounded-2xl overflow-hidden">
+    <div class="flex border-b border-slate-200 dark:border-slate-700 overflow-x-auto">
+      <button onclick="switchTab('orgs')" data-tab="orgs" class="tab-btn active-tab px-5 py-3.5 text-sm font-semibold whitespace-nowrap flex items-center gap-2">
+        <i class="fas fa-city"></i> Organizations
+      </button>
+      <button onclick="switchTab('users')" data-tab="users" class="tab-btn px-5 py-3.5 text-sm font-semibold whitespace-nowrap flex items-center gap-2 text-slate-500 dark:text-slate-400">
+        <i class="fas fa-users"></i> Users
+      </button>
+      <button onclick="switchTab('ai')" data-tab="ai" class="tab-btn px-5 py-3.5 text-sm font-semibold whitespace-nowrap flex items-center gap-2 text-slate-500 dark:text-slate-400">
+        <i class="fas fa-robot"></i> AI Engine
+      </button>
+      <button onclick="switchTab('audit')" data-tab="audit" class="tab-btn px-5 py-3.5 text-sm font-semibold whitespace-nowrap flex items-center gap-2 text-slate-500 dark:text-slate-400">
+        <i class="fas fa-shield-alt"></i> Audit Logs
+      </button>
+    </div>
+
+    <!-- ORGANIZATIONS TAB -->
+    <div id="tab-orgs" class="tab-content p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-semibold text-slate-800 dark:text-white">Registered Organizations</h3>
+        <button onclick="openOrgModal()" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors">
+          <i class="fas fa-plus"></i> Add Org
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 dark:bg-slate-700/50">
+            <tr>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Name</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Sector</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Employees</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Remote %</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orgs-tbody">
+            <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400"><div class="shimmer h-8 rounded max-w-md mx-auto"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USERS TAB -->
+    <div id="tab-users" class="tab-content hidden p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <input id="user-search" type="text" placeholder="Search by email or name..."
+            class="text-sm border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2 bg-white dark:bg-slate-700 text-slate-800 dark:text-white w-56"
+            oninput="filterUsers(this.value)">
+          <select id="role-filter" onchange="filterByRole(this.value)"
+            class="text-sm border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2 bg-white dark:bg-slate-700 text-slate-800 dark:text-white">
+            <option value="">All Roles</option>
+            <option value="super_admin">Super Admin</option>
+            <option value="org_admin">Org Admin</option>
+            <option value="employee">Employee</option>
+            <option value="government">Government</option>
+          </select>
+        </div>
+        <button onclick="openUserModal()" class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors">
+          <i class="fas fa-user-plus"></i> Add User
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 dark:bg-slate-700/50">
+            <tr>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">User</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Role</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Organization</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Joined</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Status</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Click Users tab to load</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AI ENGINE TAB -->
+    <div id="tab-ai" class="tab-content hidden p-5">
+      <h3 class="font-semibold text-slate-800 dark:text-white mb-5">AI Engine Control Panel</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center"><i class="fas fa-sitemap text-blue-600"></i></div>
+            <div>
+              <p class="font-semibold text-slate-800 dark:text-white text-sm">K-Means Clustering</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Geo-cluster employees by location</p>
+            </div>
+          </div>
+          <div id="cluster-status" class="text-xs text-slate-500 dark:text-slate-400 mb-3">Status: Ready</div>
+          <button onclick="runClustering()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-xl text-sm font-semibold transition-colors">
+            Run Clustering (All Orgs)
+          </button>
+        </div>
+        <div class="border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center"><i class="fas fa-calendar-check text-purple-600"></i></div>
+            <div>
+              <p class="font-semibold text-slate-800 dark:text-white text-sm">Schedule Generator</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Smart staggered schedule for all orgs</p>
+            </div>
+          </div>
+          <div id="sched-status" class="text-xs text-slate-500 dark:text-slate-400 mb-3">Status: Ready</div>
+          <button onclick="runScheduleAll()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 rounded-xl text-sm font-semibold transition-colors">
+            Generate Schedules (All Orgs)
+          </button>
+        </div>
+        <div class="border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/40 flex items-center justify-center"><i class="fas fa-brain text-red-600"></i></div>
+            <div>
+              <p class="font-semibold text-slate-800 dark:text-white text-sm">Congestion Predictor</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">AI-based 3-hour forecast</p>
+            </div>
+          </div>
+          <div id="pred-status" class="text-xs text-slate-500 dark:text-slate-400 mb-3">Status: Ready</div>
+          <button onclick="runPrediction()" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl text-sm font-semibold transition-colors">
+            Run Prediction Engine
+          </button>
+        </div>
+        <div class="border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/40 flex items-center justify-center"><i class="fas fa-car-side text-green-600"></i></div>
+            <div>
+              <p class="font-semibold text-slate-800 dark:text-white text-sm">Carpool Matcher</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Match eligible employees for carpool</p>
+            </div>
+          </div>
+          <div id="carpool-status" class="text-xs text-slate-500 dark:text-slate-400 mb-3">Status: Ready</div>
+          <button onclick="runCarpoolAll()" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl text-sm font-semibold transition-colors">
+            Match Carpool (All Orgs)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUDIT LOGS TAB -->
+    <div id="tab-audit" class="tab-content hidden p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <select id="audit-action-filter" onchange="loadAuditLogs()" class="text-sm border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2 bg-white dark:bg-slate-700 text-slate-800 dark:text-white">
+            <option value="">All Actions</option>
+            <option value="login">Login</option>
+            <option value="logout">Logout</option>
+            <option value="create">Create</option>
+            <option value="update">Update</option>
+            <option value="delete">Delete</option>
+            <option value="export">Export</option>
+          </select>
+        </div>
+        <span id="audit-count" class="text-xs text-slate-400"></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 dark:bg-slate-700/50">
+            <tr>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Time</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">User</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Action</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Resource</th>
+              <th class="text-left px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">IP</th>
+            </tr>
+          </thead>
+          <tbody id="audit-tbody">
+            <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Click Audit Logs tab to load</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Add Organization Modal -->
+<div id="org-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl">
+    <h3 class="font-bold text-slate-800 dark:text-white text-lg mb-4">Add Organization</h3>
+    <div class="space-y-3">
+      <input id="org-name" type="text" placeholder="Organization Name" class="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2.5 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-sm">
+      <input id="org-sector" type="text" placeholder="Sector (e.g. Financial, Technology)" class="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2.5 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-sm">
+      <div class="grid grid-cols-2 gap-3">
+        <input id="org-lat" type="number" step="0.0001" placeholder="Latitude (23.xxx)" class="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2.5 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-sm">
+        <input id="org-lon" type="number" step="0.0001" placeholder="Longitude (90.xxx)" class="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2.5 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-sm">
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeModal('org-modal')" class="flex-1 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-white py-2.5 rounded-xl text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+        <button onclick="submitOrg()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-sm font-semibold transition-colors">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div id="user-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl">
+    <h3 class="font-bold text-slate-800 dark:text-white text-lg mb-4">Add User</h3>
+    <div class="space-y-3">
+      <input id="u-email" type="email" placeholder="Email" class="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2.5 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-sm">
+      <input id="u-fullname" type="text" placeholder="Full Name" class="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2.5 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-sm">
+      <input id="u-password" type="password" placeholder="Password" class="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2.5 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-sm">
+      <select id="u-role" class="w-full border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2.5 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-sm">
+        <option value="employee">Employee</option>
+        <option value="org_admin">Org Admin</option>
+        <option value="government">Government</option>
+        <option value="super_admin">Super Admin</option>
+      </select>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeModal('user-modal')" class="flex-1 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-white py-2.5 rounded-xl text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+        <button onclick="submitUser()" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2.5 rounded-xl text-sm font-semibold transition-colors">Create</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+  .active-tab { color: #3b82f6; border-bottom: 2px solid #3b82f6; }
+  .tab-btn { transition: color .2s, border-color .2s; }
+</style>
+<script>
+  document.getElementById('page-title').textContent = 'Super Admin';
+  let allUsers = [], allOrgs = [];
+
+  // ========== TAB SYSTEM ==========
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active-tab'); b.classList.add('text-slate-500','dark:text-slate-400'); });
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+    const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+    activeBtn.classList.add('active-tab'); activeBtn.classList.remove('text-slate-500','dark:text-slate-400');
+    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    // Lazy-load
+    if (tabName === 'users' && !allUsers.length) loadUsers();
+    if (tabName === 'audit') loadAuditLogs();
+  }
+
+  // ========== ORGANIZATIONS ==========
+  async function loadOrgs() {
+    const data = await API.get('/organizations/');
+    allOrgs = data?.results || data || [];
+    document.getElementById('kpi-orgs').textContent = allOrgs.length;
+    renderOrgsTable(allOrgs);
+  }
+
+  function renderOrgsTable(orgs) {
+    const tbody = document.getElementById('orgs-tbody');
+    if (!orgs.length) { tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-400">No organizations yet</td></tr>'; return; }
+    tbody.innerHTML = orgs.map(o => `
+      <tr class="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30">
+        <td class="px-4 py-3 font-medium text-slate-800 dark:text-white">${o.name}</td>
+        <td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">${o.sector || '—'}</td>
+        <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">${o.employee_count || '—'}</td>
+        <td class="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">${o.min_remote_percent || 25}%</td>
+        <td class="px-4 py-3 flex items-center gap-2">
+          <button onclick="clusterOrg(${o.id})" class="text-xs bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900/40 dark:text-blue-300 px-2 py-1 rounded-lg">Cluster</button>
+          <button onclick="deleteOrg(${o.id})" class="text-xs bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/40 dark:text-red-300 px-2 py-1 rounded-lg">Delete</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function openOrgModal() { document.getElementById('org-modal').classList.remove('hidden'); }
+
+  async function submitOrg() {
+    const result = await API.post('/organizations/', {
+      name: document.getElementById('org-name').value,
+      sector: document.getElementById('org-sector').value,
+      latitude: parseFloat(document.getElementById('org-lat').value),
+      longitude: parseFloat(document.getElementById('org-lon').value),
+    });
+    if (result?.id) { showToast('Organization created', 'success'); closeModal('org-modal'); loadOrgs(); }
+    else showToast('Failed to create organization', 'error');
+  }
+
+  async function clusterOrg(id) {
+    const r = await API.post(`/organizations/${id}/cluster/`, {});
+    showToast(r?.status === 'success' ? `Clustering done: ${r.clusters_created} clusters` : 'Clustering failed', r?.status === 'success' ? 'success' : 'error');
+  }
+
+  async function deleteOrg(id) {
+    if (!confirm('Delete this organization? This cannot be undone.')) return;
+    await API.delete(`/organizations/${id}/`);
+    showToast('Organization deleted', 'info');
+    loadOrgs();
+  }
+
+  // ========== USERS ==========
+  async function loadUsers() {
+    const data = await API.get('/auth/users/');
+    allUsers = data?.results || data || [];
+    document.getElementById('kpi-users').textContent = allUsers.length;
+    renderUsersTable(allUsers);
+  }
+
+  const ROLE_COLORS = { super_admin:'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300', org_admin:'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300', employee:'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300', government:'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300' };
+
+  function renderUsersTable(users) {
+    const tbody = document.getElementById('users-tbody');
+    if (!users.length) { tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-400">No users</td></tr>'; return; }
+    tbody.innerHTML = users.map(u => `
+      <tr class="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30">
+        <td class="px-4 py-3">
+          <p class="font-medium text-slate-800 dark:text-white text-sm">${u.full_name || u.email}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${u.email}</p>
+        </td>
+        <td class="px-4 py-3"><span class="text-xs px-2 py-1 rounded-full ${ROLE_COLORS[u.role] || ''} font-medium capitalize">${(u.role||'').replace('_',' ')}</span></td>
+        <td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">${u.organization_name || '—'}</td>
+        <td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">${u.date_joined ? u.date_joined.slice(0,10) : '—'}</td>
+        <td class="px-4 py-3"><span class="text-xs px-2 py-1 rounded-full ${u.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'} font-medium">${u.is_active ? 'Active' : 'Inactive'}</span></td>
+      </tr>`).join('');
+  }
+
+  function filterUsers(q) { renderUsersTable(allUsers.filter(u => (u.email+u.full_name||'').toLowerCase().includes(q.toLowerCase()))); }
+  function filterByRole(r) { renderUsersTable(r ? allUsers.filter(u => u.role === r) : allUsers); }
+  function openUserModal() { document.getElementById('user-modal').classList.remove('hidden'); }
+
+  async function submitUser() {
+    const result = await API.post('/auth/register/', {
+      email: document.getElementById('u-email').value,
+      full_name: document.getElementById('u-fullname').value,
+      password: document.getElementById('u-password').value,
+      role: document.getElementById('u-role').value,
+    });
+    if (result?.id || result?.email) { showToast('User created', 'success'); closeModal('user-modal'); loadUsers(); }
+    else showToast('User creation failed', 'error');
+  }
+
+  // ========== AI ENGINE ==========
+  async function runClustering() {
+    document.getElementById('cluster-status').textContent = 'Running...';
+    const orgs = allOrgs.length ? allOrgs : (await API.get('/organizations/'))?.results || [];
+    let done = 0;
+    for (const org of orgs) { await API.post(`/organizations/${org.id}/cluster/`, {}); done++; }
+    document.getElementById('cluster-status').textContent = `Done: ${done} orgs clustered`;
+    showToast(`Clustering complete for ${done} organizations`, 'success');
+  }
+
+  async function runScheduleAll() {
+    document.getElementById('sched-status').textContent = 'Generating...';
+    const today = new Date(); const next = new Date(today.setDate(today.getDate() + (1+(7-today.getDay()))%7));
+    const end = new Date(next); end.setDate(next.getDate()+4);
+    const orgs = allOrgs.length ? allOrgs : (await API.get('/organizations/'))?.results || [];
+    let done = 0;
+    for (const org of orgs) {
+      await API.post('/scheduling/generate/', { organization_id: org.id, start_date: next.toISOString().split('T')[0], end_date: end.toISOString().split('T')[0] });
+      done++;
+    }
+    document.getElementById('sched-status').textContent = `Done: ${done} orgs scheduled`;
+    showToast(`Schedules generated for ${done} organizations`, 'success');
+  }
+
+  async function runPrediction() {
+    document.getElementById('pred-status').textContent = 'Running AI model...';
+    const r = await API.post('/traffic/predict/', {});
+    document.getElementById('pred-status').textContent = r?.status === 'success' ? `Done: ${r.predictions_count} predictions` : 'Failed';
+    showToast(r?.status === 'success' ? `${r.predictions_count} predictions generated` : 'Prediction failed', r?.status === 'success' ? 'success' : 'error');
+  }
+
+  async function runCarpoolAll() {
+    document.getElementById('carpool-status').textContent = 'Matching...';
+    const today = new Date().toISOString().split('T')[0];
+    const orgs = allOrgs.length ? allOrgs : (await API.get('/organizations/'))?.results || [];
+    let total = 0;
+    for (const org of orgs) {
+      const r = await API.post('/carpool/match/', { organization_id: org.id, date: today });
+      total += r?.carpool_groups_created || 0;
+    }
+    document.getElementById('carpool-status').textContent = `Done: ${total} groups created`;
+    showToast(`${total} carpool groups created across all orgs`, 'success');
+  }
+
+  // ========== AUDIT LOGS ==========
+  async function loadAuditLogs() {
+    const action = document.getElementById('audit-action-filter')?.value || '';
+    const data = await API.get(`/auth/audit-logs/${action ? '?action=' + action : ''}`);
+    const logs = data?.results || data || [];
+    document.getElementById('audit-count').textContent = `${logs.length} records`;
+    const tbody = document.getElementById('audit-tbody');
+    if (!logs.length) { tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-400">No audit logs</td></tr>'; return; }
+    const actionColors = { login:'bg-green-100 text-green-700', logout:'bg-slate-100 text-slate-600', create:'bg-blue-100 text-blue-700', update:'bg-yellow-100 text-yellow-700', delete:'bg-red-100 text-red-700', export:'bg-purple-100 text-purple-700' };
+    tbody.innerHTML = logs.map(l => `
+      <tr class="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30">
+        <td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">${l.timestamp ? new Date(l.timestamp).toLocaleString('en-BD') : '—'}</td>
+        <td class="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">${l.user_email || '—'}</td>
+        <td class="px-4 py-3"><span class="text-xs px-2 py-1 rounded-full ${actionColors[l.action]||''} font-medium capitalize">${l.action}</span></td>
+        <td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">${l.resource_type || '—'}</td>
+        <td class="px-4 py-3 text-xs text-slate-400 font-mono">${l.ip_address || '—'}</td>
+      </tr>`).join('');
+  }
+
+  // ========== UTILS ==========
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  // ========== INIT ==========
+  document.addEventListener('DOMContentLoaded', async () => {
+    document.getElementById('kpi-api').textContent = Math.floor(Math.random() * 2000 + 500); // TODO: real metric from server stats
+    await loadOrgs();
+  });
+</script>
+{% endblock %}

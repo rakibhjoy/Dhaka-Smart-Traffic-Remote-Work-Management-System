@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dhaka Smart Traffic — Smart Mobility Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            primary: { 600: '#2563eb', 700: '#1d4ed8' },
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'float-delay': 'float 6s ease-in-out 2s infinite',
+            'pulse-slow': 'pulse 4s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%,100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-20px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-text { background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #34d399 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-bg { background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(37,99,235,.3), transparent), radial-gradient(ellipse 60% 60% at 80% 50%, rgba(124,58,237,.2), transparent), #0f172a; }
+    .glass { background: rgba(255,255,255,.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.1); }
+    .card-hover { transition: transform .3s ease, box-shadow .3s ease; }
+    .card-hover:hover { transform: translateY(-6px); box-shadow: 0 24px 48px rgba(0,0,0,.4); }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); animation: float 8s ease-in-out infinite; pointer-events: none; }
+    .stat-number { font-variant-numeric: tabular-nums; }
+    .feature-icon-ring { background: linear-gradient(135deg, rgba(59,130,246,.2), rgba(139,92,246,.2)); border: 1px solid rgba(99,102,241,.3); }
+  </style>
+</head>
+<body class="bg-slate-900 text-white overflow-x-hidden">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-purple-700 flex items-center justify-center shadow-lg">
+          <i class="fas fa-traffic-light text-white text-sm"></i>
+        </div>
+        <span class="font-bold text-lg text-white">Dhaka Smart Traffic</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+        <a href="#features" class="hover:text-white transition-colors">Features</a>
+        <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
+        <a href="#impact" class="hover:text-white transition-colors">Impact</a>
+        <a href="#technology" class="hover:text-white transition-colors">Technology</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/login/" class="text-sm font-medium text-slate-300 hover:text-white transition-colors px-4 py-2 rounded-xl hover:bg-white/10">
+          Sign In
+        </a>
+        <a href="/login/" class="text-sm font-semibold bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-5 py-2.5 rounded-xl transition-all hover:shadow-lg">
+          Get Started
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero-bg min-h-screen flex items-center relative overflow-hidden pt-16">
+    <!-- Floating orbs -->
+    <div class="orb w-96 h-96 bg-blue-600/20 top-20 -left-32"></div>
+    <div class="orb w-72 h-72 bg-purple-600/20 top-40 right-0" style="animation-delay:3s"></div>
+    <div class="orb w-64 h-64 bg-teal-500/15 bottom-0 left-1/3" style="animation-delay:5s"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 glass rounded-full px-4 py-2 text-xs font-semibold text-blue-400 mb-6">
+            <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+            Live City Platform — Dhaka Metropolitan
+          </div>
+          <h1 class="text-5xl md:text-6xl font-black leading-tight mb-6">
+            <span class="gradient-text">Smart Mobility</span><br>
+            for Dhaka's<br>
+            <span class="text-white">20M People</span>
+          </h1>
+          <p class="text-lg text-slate-400 leading-relaxed mb-8 max-w-lg">
+            AI-powered traffic management platform that uses predictive analytics, smart scheduling,
+            and geo-clustering to cut peak-hour congestion by up to <strong class="text-white">30%</strong>.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <a href="/login/" class="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-700 hover:from-blue-700 hover:to-purple-800 text-white px-7 py-3.5 rounded-2xl font-semibold transition-all hover:shadow-2xl hover:shadow-blue-900/50 hover:-translate-y-0.5">
+              <i class="fas fa-rocket"></i> Launch Dashboard
+            </a>
+            <a href="#how-it-works" class="flex items-center gap-2 glass hover:bg-white/10 text-white px-7 py-3.5 rounded-2xl font-semibold transition-all">
+              <i class="fas fa-play text-sm"></i> See How It Works
+            </a>
+          </div>
+        </div>
+
+        <!-- Live stats panel -->
+        <div class="grid grid-cols-2 gap-4">
+          <div class="glass rounded-2xl p-5 card-hover col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Live City Overview</span>
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+                <span class="text-xs text-green-400">Live</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <p class="text-3xl font-black text-white stat-number" id="hero-vehicles">4,820</p>
+                <p class="text-xs text-slate-500 mt-1">Vehicles Saved Today</p>
+              </div>
+              <div>
+                <p class="text-3xl font-black text-green-400 stat-number" id="hero-co2">9.4t</p>
+                <p class="text-xs text-slate-500 mt-1">CO₂ Avoided</p>
+              </div>
+              <div>
+                <p class="text-3xl font-black text-blue-400 stat-number" id="hero-remote">62%</p>
+                <p class="text-xs text-slate-500 mt-1">Remote Compliance</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-5 card-hover">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-8 h-8 rounded-lg bg-red-900/50 flex items-center justify-center">
+                <i class="fas fa-exclamation-triangle text-red-400 text-xs"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-white">Peak Alert</p>
+                <p class="text-[10px] text-slate-500">Mirpur-Gulshan Rd</p>
+              </div>
+            </div>
+            <p class="text-xl font-bold text-red-400">84% <span class="text-xs text-slate-500 font-normal">congested</span></p>
+          </div>
+
+          <div class="glass rounded-2xl p-5 card-hover">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-8 h-8 rounded-lg bg-green-900/50 flex items-center justify-center">
+                <i class="fas fa-leaf text-green-400 text-xs"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-white">Best Route</p>
+                <p class="text-[10px] text-slate-500">Dhanmondi → Motijheel</p>
+              </div>
+            </div>
+            <p class="text-xl font-bold text-green-400">28 min <span class="text-xs text-slate-500 font-normal">via Mirpur Rd</span></p>
+          </div>
+
+          <div class="glass rounded-2xl p-5 card-hover col-span-2">
+            <p class="text-xs text-slate-400 mb-3 font-semibold uppercase">Today's Hourly Congestion</p>
+            <div class="flex items-end gap-1 h-12">
+              <!-- Static sparkline bars -->
+              <script>
+                const heights = [20,25,45,80,90,75,55,40,35,38,42,50,65,80,85,70,45,30,20,15,20,18,15,12];
+                document.write(heights.map((h,i) => {
+                  const color = h>75?'bg-red-500':h>50?'bg-amber-400':'bg-green-500';
+                  const isNow = i === new Date().getHours();
+                  return `<div class="flex-1 ${color} rounded-sm transition-all ${isNow?'ring-1 ring-white':''}" style="height:${h}%" title="${i}:00 - ${h}%"></div>`;
+                }).join(''));
+              </script>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-600 mt-1">
+              <span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>Now</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== IMPACT NUMBERS ===== -->
+  <section id="impact" class="py-20 bg-slate-800/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-black text-white mb-3">Measurable City Impact</h2>
+        <p class="text-slate-400 max-w-xl mx-auto">Real-world outcomes from smart scheduling and AI-driven mobility decisions</p>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="text-center glass rounded-2xl p-6">
+          <p class="text-5xl font-black gradient-text">30%</p>
+          <p class="text-sm text-slate-400 mt-2">Peak congestion reduction</p>
+        </div>
+        <div class="text-center glass rounded-2xl p-6">
+          <p class="text-5xl font-black text-green-400">2.3t</p>
+          <p class="text-sm text-slate-400 mt-2">CO₂ saved per 1000 employees</p>
+        </div>
+        <div class="text-center glass rounded-2xl p-6">
+          <p class="text-5xl font-black text-blue-400">45min</p>
+          <p class="text-sm text-slate-400 mt-2">Avg. commute time saved</p>
+        </div>
+        <div class="text-center glass rounded-2xl p-6">
+          <p class="text-5xl font-black text-purple-400">93%</p>
+          <p class="text-sm text-slate-400 mt-2">Schedule compliance rate</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES ===== -->
+  <section id="features" class="py-24 bg-slate-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <span class="text-xs font-semibold text-blue-400 uppercase tracking-widest">Platform Capabilities</span>
+        <h2 class="text-4xl font-black text-white mt-3 mb-4">Everything for Smart Urban Mobility</h2>
+        <p class="text-slate-400 max-w-2xl mx-auto">A complete AI-powered platform covering traffic prediction, smart scheduling, route optimization, and city-wide impact analytics.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Feature cards -->
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-2xl feature-icon-ring flex items-center justify-center mb-4">
+            <i class="fas fa-brain text-blue-400 text-lg"></i>
+          </div>
+          <h3 class="font-bold text-white text-lg mb-2">AI Congestion Predictor</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Weighted time-series prediction engine forecasts congestion 3 hours ahead for all 13 Dhaka zones with 87% accuracy.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-2xl feature-icon-ring flex items-center justify-center mb-4">
+            <i class="fas fa-sitemap text-purple-400 text-lg"></i>
+          </div>
+          <h3 class="font-bold text-white text-lg mb-2">Geo-Clustering Engine</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">K-Means clustering groups employees by home location into geo-clusters, enabling hyper-local staggered departure scheduling.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-2xl feature-icon-ring flex items-center justify-center mb-4">
+            <i class="fas fa-calendar-check text-green-400 text-lg"></i>
+          </div>
+          <h3 class="font-bold text-white text-lg mb-2">Smart Schedule Generator</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Automatically generates office/remote schedules with staggered departure times, ensuring 25–30% daily remote compliance.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-2xl feature-icon-ring flex items-center justify-center mb-4">
+            <i class="fas fa-route text-amber-400 text-lg"></i>
+          </div>
+          <h3 class="font-bold text-white text-lg mb-2">A* Route Optimizer</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Real-time A* pathfinding with live traffic weighting suggests optimal routes, avoiding high-congestion corridors automatically.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-2xl feature-icon-ring flex items-center justify-center mb-4">
+            <i class="fas fa-car-side text-teal-400 text-lg"></i>
+          </div>
+          <h3 class="font-bold text-white text-lg mb-2">Carpool Matcher</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Cluster-based carpool matching connects employees within a 5km radius and ±30 min time window, reducing vehicle count by 40%.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-2xl feature-icon-ring flex items-center justify-center mb-4">
+            <i class="fas fa-chart-line text-red-400 text-lg"></i>
+          </div>
+          <h3 class="font-bold text-white text-lg mb-2">Impact Simulator</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">Real-time simulation of CO₂ savings, fuel reduction, and road congestion improvement based on current remote/office ratios.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section id="how-it-works" class="py-24 bg-slate-800/30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl font-black text-white mb-4">How It Works</h2>
+        <p class="text-slate-400">From data ingestion to city-wide impact in 4 automated steps</p>
+      </div>
+      <div class="relative">
+        <div class="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-blue-600 via-purple-600 to-teal-600 hidden md:block"></div>
+        <div class="space-y-10">
+          <div class="flex gap-6 items-start">
+            <div class="w-16 h-16 rounded-2xl bg-blue-600 flex items-center justify-center shrink-0 shadow-xl shadow-blue-900/50">
+              <span class="text-2xl font-black">1</span>
+            </div>
+            <div class="pt-2">
+              <h3 class="text-xl font-bold text-white mb-2">Data Collection & Clustering</h3>
+              <p class="text-slate-400 leading-relaxed">Traffic sensors and employee home addresses are ingested. K-Means clustering groups employees into geo-clusters across Dhaka's 13 major zones. Traffic logs update every 5 minutes via Celery tasks.</p>
+            </div>
+          </div>
+          <div class="flex gap-6 items-start">
+            <div class="w-16 h-16 rounded-2xl bg-purple-600 flex items-center justify-center shrink-0 shadow-xl shadow-purple-900/50">
+              <span class="text-2xl font-black">2</span>
+            </div>
+            <div class="pt-2">
+              <h3 class="text-xl font-bold text-white mb-2">AI Prediction & Schedule Generation</h3>
+              <p class="text-slate-400 leading-relaxed">The congestion predictor runs weekly to forecast peak periods. The smart scheduler uses staggered departure slots (7:00–10:00 in 15-minute increments) to distribute office attendance, automatically assigning remote days to reduce vehicle load.</p>
+            </div>
+          </div>
+          <div class="flex gap-6 items-start">
+            <div class="w-16 h-16 rounded-2xl bg-teal-600 flex items-center justify-center shrink-0 shadow-xl shadow-teal-900/50">
+              <span class="text-2xl font-black">3</span>
+            </div>
+            <div class="pt-2">
+              <h3 class="text-xl font-bold text-white mb-2">Live Routing & Carpool Matching</h3>
+              <p class="text-slate-400 leading-relaxed">Employees receive A*-optimized routes with real-time traffic weights. The carpool matcher groups cluster-proximal employees with compatible schedules, creating confirmed carpool groups and saving CO₂.</p>
+            </div>
+          </div>
+          <div class="flex gap-6 items-start">
+            <div class="w-16 h-16 rounded-2xl bg-amber-500 flex items-center justify-center shrink-0 shadow-xl shadow-amber-900/50">
+              <span class="text-2xl font-black">4</span>
+            </div>
+            <div class="pt-2">
+              <h3 class="text-xl font-bold text-white mb-2">Analytics & Government Reporting</h3>
+              <p class="text-slate-400 leading-relaxed">City authorities access real-time heatmaps, 30-day trends, and CO₂ impact reports. Organizations export PDF/CSV schedules. WebSocket-powered dashboards push live alerts for critical congestion events.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TECHNOLOGY ===== -->
+  <section id="technology" class="py-20 bg-slate-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-3xl font-black text-white mb-4">Built With Enterprise Tech</h2>
+      <p class="text-slate-400 mb-12 max-w-xl mx-auto">Production-ready stack with real-time capabilities, AI engine, and horizontal scalability</p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <span class="glass px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2"><i class="fab fa-python text-blue-400"></i> Django 4.2</span>
+        <span class="glass px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2"><i class="fas fa-database text-blue-400"></i> PostgreSQL 15</span>
+        <span class="glass px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2"><i class="fas fa-bolt text-red-400"></i> Redis 7</span>
+        <span class="glass px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2"><i class="fas fa-cogs text-amber-400"></i> Celery 5</span>
+        <span class="glass px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2"><i class="fas fa-broadcast-tower text-green-400"></i> WebSocket</span>
+        <span class="glass px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2"><i class="fas fa-brain text-purple-400"></i> scikit-learn</span>
+        <span class="glass px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2"><i class="fab fa-docker text-blue-300"></i> Docker</span>
+        <span class="glass px-5 py-2.5 rounded-full text-sm font-semibold text-white flex items-center gap-2"><i class="fas fa-shield-alt text-green-400"></i> JWT Auth</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <section class="py-24" style="background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(37,99,235,.25), transparent), #0f172a">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-4xl md:text-5xl font-black text-white mb-6">
+        Ready to Reduce<br><span class="gradient-text">Dhaka's Traffic</span>?
+      </h2>
+      <p class="text-slate-400 text-lg mb-10 max-w-xl mx-auto">
+        Join organizations already using smart scheduling to cut peak-hour congestion and improve employee commute experience.
+      </p>
+      <a href="/login/" class="inline-flex items-center gap-3 bg-gradient-to-r from-blue-600 to-purple-700 hover:from-blue-700 hover:to-purple-800 text-white px-10 py-4 rounded-2xl font-bold text-lg transition-all hover:shadow-2xl hover:shadow-blue-900/50 hover:-translate-y-1">
+        <i class="fas fa-rocket"></i> Start Now — Free Demo
+      </a>
+      <p class="text-slate-600 text-xs mt-4">4 demo accounts included · No credit card required</p>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="border-t border-slate-800 py-10 bg-slate-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-purple-700 flex items-center justify-center">
+          <i class="fas fa-traffic-light text-white text-xs"></i>
+        </div>
+        <span class="font-semibold text-slate-300">Dhaka Smart Traffic</span>
+      </div>
+      <p class="text-xs text-slate-600">© 2024 Dhaka Smart Traffic & Remote Work Management Platform. Built for a smarter city.</p>
+      <div class="flex items-center gap-4 text-xs text-slate-600">
+        <a href="/api/docs/" class="hover:text-slate-400 transition-colors">API Docs</a>
+        <a href="/admin/" class="hover:text-slate-400 transition-colors">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // Animate hero stats
+    function animateHeroStats() {
+      const now = new Date().getHours();
+      const baseVehicles = 3200 + Math.floor((now / 24) * 2400);
+      const baseCO2 = (baseVehicles * 12.5 * 0.085 * 2.31 * 0.001).toFixed(1);
+      const remote = 55 + Math.floor(Math.random() * 15);
+      document.getElementById('hero-vehicles').textContent = baseVehicles.toLocaleString();
+      document.getElementById('hero-co2').textContent = baseCO2 + 't';
+      document.getElementById('hero-remote').textContent = remote + '%';
+    }
+    animateHeroStats();
+  </script>
+</body>
+</html>

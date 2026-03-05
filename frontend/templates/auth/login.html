@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Dhaka Smart Traffic System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={darkMode:'class'}</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { font-family:'Inter',sans-serif; }
+    .gradient-bg {
+      background: linear-gradient(135deg,#0f172a 0%,#1e3a8a 40%,#312e81 70%,#0f172a 100%);
+      min-height:100vh;
+    }
+    .glass-form {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 32px 64px rgba(0,0,0,0.5);
+    }
+    .input-field {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: white;
+      transition: all .2s;
+    }
+    .input-field:focus {
+      background: rgba(255,255,255,0.1);
+      border-color: #3b82f6;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59,130,246,.25);
+    }
+    .input-field::placeholder { color: rgba(255,255,255,.4); }
+    .btn-login {
+      background: linear-gradient(135deg,#3b82f6,#6366f1);
+      transition: all .2s;
+    }
+    .btn-login:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(59,130,246,.4); }
+    .btn-login:active { transform:translateY(0); }
+    .floating-orb {
+      position:absolute; border-radius:50%; filter:blur(60px); pointer-events:none; opacity:.25;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+    .animate-float { animation:float 6s ease-in-out infinite; }
+    .animate-fade-up { animation:fadeInUp .6s ease-out forwards; }
+    .role-badge {
+      cursor:pointer; border:2px solid transparent;
+      background:rgba(255,255,255,.05);
+      transition:all .2s;
+    }
+    .role-badge:hover, .role-badge.selected {
+      border-color:#3b82f6;
+      background:rgba(59,130,246,.15);
+    }
+    .city-stat { border-right:1px solid rgba(255,255,255,.1); }
+    .city-stat:last-child { border-right:none; }
+  </style>
+</head>
+<body class="gradient-bg flex items-center justify-center p-4 relative overflow-hidden">
+
+  <!-- Floating orbs -->
+  <div class="floating-orb bg-blue-500 w-96 h-96 -top-24 -left-24 animate-float" style="animation-delay:0s"></div>
+  <div class="floating-orb bg-purple-600 w-72 h-72 -bottom-20 -right-20 animate-float" style="animation-delay:2s"></div>
+  <div class="floating-orb bg-cyan-500 w-48 h-48 top-1/2 left-1/4 animate-float" style="animation-delay:4s"></div>
+
+  <div class="relative z-10 w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-0 rounded-2xl overflow-hidden shadow-2xl animate-fade-up">
+
+    <!-- LEFT: Branding -->
+    <div class="hidden lg:flex flex-col justify-between bg-gradient-to-br from-blue-900/80 to-purple-900/80 p-10 backdrop-blur-xl border-r border-white/10">
+      <div>
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+            <i class="fas fa-traffic-light text-white text-xl"></i>
+          </div>
+          <div>
+            <p class="text-white font-bold text-lg leading-tight">Dhaka Smart Traffic</p>
+            <p class="text-blue-300 text-xs">Remote Work Management Platform</p>
+          </div>
+        </div>
+
+        <h2 class="text-3xl font-bold text-white leading-snug mb-3">
+          Smarter Commutes,<br><span class="text-blue-300">Smarter City</span>
+        </h2>
+        <p class="text-white/60 text-sm leading-relaxed mb-8">
+          Reduce Dhaka's peak-hour congestion by 20–30% through AI-powered scheduling, geo-clustering, and real-time route optimization.
+        </p>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-0 rounded-xl overflow-hidden bg-white/5 border border-white/10">
+          <div class="city-stat text-center py-4 px-2">
+            <p class="text-2xl font-bold text-blue-300" id="stat-orgs">—</p>
+            <p class="text-white/50 text-xs mt-0.5">Organizations</p>
+          </div>
+          <div class="city-stat text-center py-4 px-2">
+            <p class="text-2xl font-bold text-purple-300" id="stat-remote">—</p>
+            <p class="text-white/50 text-xs mt-0.5">Avg. Remote %</p>
+          </div>
+          <div class="text-center py-4 px-2">
+            <p class="text-2xl font-bold text-cyan-300" id="stat-co2">—</p>
+            <p class="text-white/50 text-xs mt-0.5">CO₂ Saved/Day</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-3 text-white/70 text-sm">
+          <div class="w-7 h-7 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+            <i class="fas fa-robot text-blue-400 text-xs"></i>
+          </div>
+          AI-Powered Schedule Generation
+        </div>
+        <div class="flex items-center gap-3 text-white/70 text-sm">
+          <div class="w-7 h-7 rounded-lg bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+            <i class="fas fa-map-marked-alt text-purple-400 text-xs"></i>
+          </div>
+          Real-Time Congestion Heatmap
+        </div>
+        <div class="flex items-center gap-3 text-white/70 text-sm">
+          <div class="w-7 h-7 rounded-lg bg-green-500/20 flex items-center justify-center flex-shrink-0">
+            <i class="fas fa-car text-green-400 text-xs"></i>
+          </div>
+          Smart Carpool Matching
+        </div>
+        <div class="flex items-center gap-3 text-white/70 text-sm">
+          <div class="w-7 h-7 rounded-lg bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+            <i class="fas fa-route text-amber-400 text-xs"></i>
+          </div>
+          A* Route Optimization
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Login Form -->
+    <div class="glass-form p-10 flex flex-col justify-center">
+      <div class="mb-8 lg:hidden flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+          <i class="fas fa-traffic-light text-white"></i>
+        </div>
+        <div>
+          <p class="text-white font-bold">Dhaka Smart Traffic</p>
+          <p class="text-white/50 text-xs">Smart City Platform</p>
+        </div>
+      </div>
+
+      <h3 class="text-2xl font-bold text-white mb-1">Welcome Back</h3>
+      <p class="text-white/50 text-sm mb-8">Sign in to your dashboard</p>
+
+      <!-- Error message -->
+      <div id="login-error" class="hidden mb-4 px-4 py-3 bg-red-500/20 border border-red-500/40 rounded-xl text-red-300 text-sm flex items-center gap-2">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="login-error-msg"></span>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-white/60 text-xs font-medium mb-1.5 uppercase tracking-wider">Email Address</label>
+          <div class="relative">
+            <i class="fas fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30 text-sm"></i>
+            <input type="email" id="email" name="email" required
+              class="input-field w-full pl-10 pr-4 py-3 rounded-xl text-sm"
+              placeholder="your@email.com">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-white/60 text-xs font-medium mb-1.5 uppercase tracking-wider">Password</label>
+          <div class="relative">
+            <i class="fas fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30 text-sm"></i>
+            <input type="password" id="password" name="password" required
+              class="input-field w-full pl-10 pr-12 py-3 rounded-xl text-sm"
+              placeholder="••••••••">
+            <button type="button" onclick="togglePasswordVisibility()"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">
+              <i id="pwd-eye" class="fas fa-eye text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="login-btn"
+          class="btn-login w-full py-3.5 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2 mt-2">
+          <span id="login-btn-text">Sign In</span>
+          <i class="fas fa-arrow-right text-sm"></i>
+          <div id="login-spinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+        </button>
+      </form>
+
+      <!-- Demo Accounts -->
+      <div class="mt-8 pt-6 border-t border-white/10">
+        <p class="text-white/40 text-xs text-center mb-3">DEMO ACCOUNTS</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button class="role-badge rounded-xl p-3 text-left" onclick="fillDemo('admin@dhaka.gov','Admin1234!')">
+            <i class="fas fa-shield-alt text-blue-400 text-sm mb-1 block"></i>
+            <p class="text-white text-xs font-medium">Super Admin</p>
+            <p class="text-white/40 text-[10px]">admin@dhaka.gov</p>
+          </button>
+          <button class="role-badge rounded-xl p-3 text-left" onclick="fillDemo('hr@techcorp.bd','Admin1234!')">
+            <i class="fas fa-users text-purple-400 text-sm mb-1 block"></i>
+            <p class="text-white text-xs font-medium">HR Admin</p>
+            <p class="text-white/40 text-[10px]">hr@techcorp.bd</p>
+          </button>
+          <button class="role-badge rounded-xl p-3 text-left" onclick="fillDemo('employee@techcorp.bd','Admin1234!')">
+            <i class="fas fa-user text-green-400 text-sm mb-1 block"></i>
+            <p class="text-white text-xs font-medium">Employee</p>
+            <p class="text-white/40 text-[10px]">employee@techcorp.bd</p>
+          </button>
+          <button class="role-badge rounded-xl p-3 text-left" onclick="fillDemo('officer@rajuk.gov.bd','Admin1234!')">
+            <i class="fas fa-landmark text-amber-400 text-sm mb-1 block"></i>
+            <p class="text-white text-xs font-medium">Gov Officer</p>
+            <p class="text-white/40 text-[10px]">officer@rajuk.gov.bd</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function togglePasswordVisibility() {
+      const pwd = document.getElementById('password');
+      const eye = document.getElementById('pwd-eye');
+      if (pwd.type === 'password') { pwd.type='text'; eye.className='fas fa-eye-slash text-sm'; }
+      else { pwd.type='password'; eye.className='fas fa-eye text-sm'; }
+    }
+
+    function fillDemo(email, password) {
+      document.getElementById('email').value = email;
+      document.getElementById('password').value = password;
+      document.querySelectorAll('.role-badge').forEach(b => b.classList.remove('selected'));
+      event.currentTarget.classList.add('selected');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('login-btn');
+      const btnText = document.getElementById('login-btn-text');
+      const spinner = document.getElementById('login-spinner');
+      const errorDiv = document.getElementById('login-error');
+      const errorMsg = document.getElementById('login-error-msg');
+
+      btn.disabled = true;
+      btnText.textContent = 'Signing in...';
+      spinner.classList.remove('hidden');
+      errorDiv.classList.add('hidden');
+
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await fetch('/api/v1/auth/login/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          localStorage.setItem('access_token', data.access);
+          localStorage.setItem('refresh_token', data.refresh);
+          localStorage.setItem('user', JSON.stringify(data.user));
+
+          const role = data.user.role;
+          const redirectMap = {
+            super_admin: '/dashboard/admin/',
+            org_admin: '/dashboard/hr/',
+            employee: '/dashboard/',
+            government: '/dashboard/government/',
+          };
+          window.location.href = redirectMap[role] || '/dashboard/';
+        } else {
+          errorMsg.textContent = data.detail || data.non_field_errors?.[0] || 'Invalid credentials. Please try again.';
+          errorDiv.classList.remove('hidden');
+        }
+      } catch (err) {
+        errorMsg.textContent = 'Network error. Please try again.';
+        errorDiv.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Sign In';
+        spinner.classList.add('hidden');
+      }
+    });
+
+    // Check if already logged in
+    const token = localStorage.getItem('access_token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    if (token && user) {
+      const redirectMap = { super_admin:'/dashboard/admin/', org_admin:'/dashboard/hr/', employee:'/dashboard/', government:'/dashboard/government/' };
+      window.location.href = redirectMap[user.role] || '/dashboard/';
+    }
+  </script>
+</body>
+</html>
